@@ -1,0 +1,1151 @@
+# DWP EARTHQUAKE INTELLIGENCE
+## PHASE 1 — PLATFORM FOUNDATION
+### Production-Ready Master Development Prompt
+
+**Product Owner:** DWP Solutions  
+**Product Name:** DWP Earthquake Intelligence  
+**Phase:** Phase 1 – Platform Foundation  
+**Version:** 1.0.0  
+**Architecture:** Modular Monolith + Event-Driven Background Processing  
+**Development Standard:** Production-Ready, Secure, Scalable
+
+---
+
+# 1. PROJECT VISION
+
+Develop DWP Earthquake Intelligence, an integrated earthquake monitoring, detection, seismic intelligence, and tsunami information platform.
+
+The platform must support:
+
+1. Indonesia earthquake monitoring.
+2. Global earthquake monitoring.
+3. Real-time earthquake event ingestion.
+4. Official tsunami warning information.
+5. IoT seismic sensor integration.
+6. Interactive geographic visualization.
+7. Historical earthquake database.
+8. AI-assisted earthquake analysis foundation.
+9. Emergency notification infrastructure.
+10. Web and mobile access.
+
+The system must be designed for future expansion into advanced earthquake detection, tsunami intelligence, seismic waveform processing, and early warning capabilities.
+
+IMPORTANT SCIENTIFIC AND SAFETY PRINCIPLES:
+
+- Earthquakes cannot currently be predicted reliably with exact time, location, and magnitude.
+- Distinguish detection of an earthquake that has occurred from an early warning of shaking that has not yet reached a location.
+- Do not present earthquake forecasts as confirmed events.
+- AI cannot independently declare a tsunami warning or cancellation.
+- Official emergency information must always be attributed to its issuing authority.
+- Missing data must never be interpreted as a safe condition.
+- Never delay official safety information while waiting for AI analysis.
+
+# 2. LOCKED PROJECT CONFIGURATION
+
+| Parameter | Configuration |
+|---|---|
+| Product | DWP Earthquake Intelligence |
+| Developer | DWP Solutions |
+| Geographic Coverage | Indonesia + Global |
+| Platform | Web + Mobile |
+| Earthquake Sources | BMKG + USGS |
+| Sensor Integration | IoT + External Seismic Sensors |
+| Database | PostgreSQL + PostGIS |
+| Backend | Python FastAPI |
+| Web Frontend | React + TypeScript |
+| Mobile | React Native + Expo |
+| AI Engine | Google Gemini API |
+| Cache | Redis |
+| Real-time Communication | WebSocket |
+| Background Jobs | Celery |
+| Deployment | Docker, Cloud, On-Premise Ready |
+| Authentication | JWT + Refresh Token + RBAC |
+
+Do not change these decisions without explicit authorization.
+
+# 3. SYSTEM ARCHITECTURE
+
+Implement a modular architecture with the following layers.
+
+## A. Presentation Layer
+
+Web application:
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- Responsive UI.
+- GIS map visualization.
+- Interactive charts.
+- WebSocket client.
+
+Mobile application:
+- React Native.
+- Expo.
+- TypeScript.
+- Push notification foundation.
+- Secure token storage.
+- Location permission management.
+- Offline cached earthquake information.
+
+## B. Backend Layer
+
+Use Python FastAPI.
+
+Create the following backend modules:
+
+1. Authentication Service.
+2. User Management Service.
+3. Earthquake Event Service.
+4. BMKG Integration Service.
+5. USGS Integration Service.
+6. Seismic Sensor Service.
+7. Tsunami Information Service.
+8. Geographic Information Service.
+9. Notification Service.
+10. Audit Logging Service.
+11. AI Analysis Foundation.
+12. System Configuration Service.
+
+## C. Data Layer
+
+PostgreSQL + PostGIS:
+- Earthquake events.
+- Geographic regions.
+- Sensor locations.
+- Sensor observations.
+- Tsunami warning records.
+- User locations.
+- Notification history.
+- Audit history.
+
+Redis:
+- Latest earthquake cache.
+- API response cache.
+- WebSocket event distribution.
+- Background job coordination.
+- Rate limiting.
+
+## D. Background Processing
+
+Use Celery workers and Celery Beat.
+
+Tasks:
+- BMKG data synchronization.
+- USGS data synchronization.
+- Duplicate event detection.
+- Earthquake event updates.
+- Sensor data ingestion.
+- Data quality validation.
+- Notification processing.
+- Database cleanup.
+- Provider availability monitoring.
+
+Use retry policies, exponential backoff, dead-letter handling, and idempotent processing.
+
+# 4. EXTERNAL DATA INTEGRATION
+
+## A. BMKG Integration
+
+Official reference:
+https://www.bmkg.go.id/data/gempabumi
+
+Implement a configurable BMKG provider adapter.
+
+Public earthquake data endpoints:
+
+Latest earthquake:
+https://www.bmkg.go.id/publik/gempa
+
+M5+ earthquake data:
+https://www.bmkg.go.id/publik/gempa/m5
+
+Felt earthquake data:
+https://www.bmkg.go.id/publik/gempa/dirasakan
+
+Shakemap:
+https://cdn.bmkg.go.id/{Shakemap}
+
+Requirements:
+
+- HTTP GET integration.
+- JSON parsing.
+- Schema validation.
+- Coordinate normalization.
+- Timestamp normalization to UTC.
+- WIB display conversion.
+- Magnitude conversion and validation.
+- Depth normalization.
+- Epicenter identification.
+- Tsunami potential field ingestion when supplied.
+- Felt report ingestion.
+- Shakemap metadata storage.
+- Event update tracking.
+- Provider health monitoring.
+
+BMKG currently documents a 60 requests-per-minute-per-IP limit. Configure conservative polling, caching, and retry behavior to respect the provider's current usage terms.
+
+Do not assume every BMKG service provides a public real-time API.
+
+## B. BMKG InaTEWS Integration
+
+Official reference:
+https://inatews.bmkg.go.id/
+
+Create an independent InaTEWS adapter.
+
+Required capabilities:
+- Official tsunami bulletin ingestion.
+- Warning status.
+- Warning classification.
+- Affected coastal regions.
+- Publication timestamp.
+- Estimated arrival time when published.
+- Estimated wave height when published.
+- Warning cancellation.
+- Bulletin revision history.
+
+Only connect through an officially documented and authorized data interface.
+
+If an authorized machine-readable interface is not available:
+- Keep the adapter interface ready.
+- Support authorized manual bulletin entry by an administrator.
+- Record source URL and bulletin identifier.
+- Clearly show the last verification timestamp.
+- Display DATA UNAVAILABLE when status cannot be verified.
+
+Never invent an API endpoint or scrape undocumented internal interfaces.
+
+## C. USGS Integration
+
+Official API:
+https://earthquake.usgs.gov/fdsnws/event/1/
+
+Real-time feeds:
+https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson
+
+Implement:
+
+- GeoJSON ingestion.
+- Global event monitoring.
+- Magnitude filtering.
+- Time filtering.
+- Geographic bounding boxes.
+- Event detail retrieval.
+- Event update tracking.
+- Event identifier preservation.
+- Product metadata ingestion when available.
+
+Use USGS GeoJSON summary feeds for routine recent-event monitoring and FDSN Event Web Service for detailed queries.
+
+Normalize all events into a common internal event schema.
+
+Do not assume BMKG and USGS always report identical magnitudes or epicenter coordinates.
+
+Preserve the original values and source-specific records.
+
+## D. Provider Priority and Event Reconciliation
+
+Maintain separate provider observations for the same possible earthquake.
+
+Implement:
+- Exact provider event ID matching.
+- Time-window and geographic proximity candidate matching.
+- Magnitude difference analysis.
+- Manual event association.
+- Preferred origin selection.
+- Event revision history.
+
+Never silently overwrite original provider observations.
+
+Display discrepancies between providers where relevant.
+
+# 5. IOT SEISMIC SENSOR FOUNDATION
+
+Build a sensor management and ingestion subsystem.
+
+Supported device categories:
+
+1. Professional seismic sensor.
+2. Accelerometer station.
+3. Raspberry Pi-based experimental station.
+4. ESP32-based sensor node.
+5. External authorized seismic station.
+
+Support:
+- Sensor registration.
+- Device authentication.
+- Device status.
+- Station coordinates.
+- Sensor calibration metadata.
+- Sampling frequency.
+- Sensor type.
+- Firmware version.
+- Last communication.
+- Battery status where supported.
+- Signal quality.
+- Data ingestion.
+- Observation history.
+
+Data transport:
+- HTTPS REST.
+- MQTT over TLS.
+- Optional WebSocket.
+
+Create configurable MQTT topics:
+
+dwp/sensors/{station_id}/telemetry
+
+dwp/sensors/{station_id}/waveform
+
+dwp/sensors/{station_id}/status
+
+Security:
+- Unique device credentials.
+- Per-device authorization.
+- TLS.
+- Replay protection.
+- Timestamp validation.
+- Rate limits.
+- Data integrity validation.
+
+Do not treat experimental IoT sensors as certified earthquake warning stations.
+
+Phase 1 must implement sensor registration, secure data ingestion, storage, health monitoring, and a basic signal visualization foundation.
+
+Advanced seismic signal processing is reserved for Phase 2 and Phase 4.
+
+# 6. TSUNAMI STATUS FOUNDATION
+
+Implement a dedicated tsunami status service.
+
+Status values:
+
+- WARNING_ACTIVE
+- NO_WARNING_CONFIRMED
+- UNDER_EVALUATION
+- WARNING_CANCELLED
+- DATA_UNAVAILABLE
+
+Store:
+- Official source.
+- Official bulletin ID.
+- Warning level.
+- Affected coastal areas.
+- Estimated arrival time.
+- Estimated wave height.
+- Publication timestamp.
+- Last update.
+- Cancellation timestamp.
+- Original bulletin content or authorized reference.
+
+Separate:
+1. BMKG official tsunami information.
+2. USGS earthquake information.
+3. DWP AI-generated analysis.
+4. Experimental sensor observations.
+
+AI must not independently issue, upgrade, downgrade, or cancel official warnings.
+
+Display a prominent safety notice when official information is unavailable.
+
+Do not use magnitude or depth alone to determine tsunami safety.
+
+# 7. DATABASE DESIGN AND ERD
+
+Create PostgreSQL with PostGIS.
+
+Use UUID primary keys, UTC timestamps, foreign keys, indexes, and appropriate constraints.
+
+Required tables:
+
+## Identity and Access
+
+1. users
+2. roles
+3. permissions
+4. user_roles
+5. role_permissions
+6. refresh_tokens
+7. user_locations
+8. notification_preferences
+
+## Earthquake Management
+
+9. earthquake_events
+10. earthquake_source_observations
+11. earthquake_event_updates
+12. earthquake_sources
+13. earthquake_products
+14. earthquake_felt_reports
+15. earthquake_analysis
+
+## Tsunami Management
+
+16. tsunami_warning_events
+17. tsunami_warning_updates
+18. tsunami_affected_zones
+19. tsunami_wave_predictions
+20. tsunami_observations
+21. tsunami_evacuation_zones
+
+## IoT Management
+
+22. seismic_sensors
+23. sensor_credentials
+24. sensor_readings
+25. sensor_waveform_metadata
+26. sensor_health_logs
+27. sensor_calibration_records
+
+## Infrastructure
+
+28. geographic_regions
+29. notifications
+30. notification_delivery_logs
+31. provider_sync_logs
+32. api_integration_logs
+33. audit_logs
+34. system_settings
+
+## Required ERD Relationships
+
+- users → user_roles → roles.
+- roles → role_permissions → permissions.
+- users → user_locations.
+- users → notifications.
+- earthquake_events → earthquake_source_observations.
+- earthquake_events → earthquake_event_updates.
+- earthquake_events → earthquake_analysis.
+- earthquake_events → tsunami_warning_events.
+- tsunami_warning_events → tsunami_warning_updates.
+- tsunami_warning_events → tsunami_affected_zones.
+- tsunami_affected_zones → geographic_regions.
+- seismic_sensors → sensor_readings.
+- seismic_sensors → sensor_health_logs.
+- seismic_sensors → sensor_calibration_records.
+- earthquake_sources → earthquake_source_observations.
+- earthquake_sources → provider_sync_logs.
+
+Implement the complete ERD using Mermaid ER diagram and database documentation.
+
+## Database Migration Requirements
+
+Generate sequential Alembic migrations.
+
+Migration 001:
+- PostgreSQL extension setup.
+- PostGIS extension.
+- UUID support.
+- Initial schemas.
+
+Migration 002:
+- Users and authentication.
+- RBAC.
+- Refresh tokens.
+
+Migration 003:
+- Earthquake sources.
+- Earthquake events.
+- Source observations.
+- Event updates.
+
+Migration 004:
+- Tsunami warning tables.
+- Affected geographic zones.
+- Official bulletin history.
+
+Migration 005:
+- IoT sensors.
+- Sensor credentials.
+- Sensor readings.
+- Sensor health.
+
+Migration 006:
+- Notifications.
+- Provider logs.
+- Audit logs.
+- System configuration.
+
+Migration 007:
+- Performance indexes.
+- Geographic indexes.
+- Constraints.
+- Database optimization.
+
+Create reversible migrations where practical.
+
+Use PostGIS geography or geometry types with SRID 4326.
+
+Use partitioning for high-volume sensor readings and waveform metadata when appropriate.
+
+Do not store large waveform binaries directly in PostgreSQL. Store object-storage references and metadata.
+
+# 8. REST API DESIGN
+
+Prefix all API endpoints:
+
+/api/v1
+
+## Authentication
+
+POST /auth/register
+
+POST /auth/login
+
+POST /auth/refresh
+
+POST /auth/logout
+
+GET /auth/me
+
+## Earthquake
+
+GET /earthquakes
+
+GET /earthquakes/latest
+
+GET /earthquakes/{event_id}
+
+GET /earthquakes/{event_id}/sources
+
+GET /earthquakes/{event_id}/history
+
+GET /earthquakes/{event_id}/analysis
+
+GET /earthquakes/statistics
+
+GET /earthquakes/nearby
+
+## Tsunami
+
+GET /tsunami/status
+
+GET /tsunami/warnings
+
+GET /tsunami/warnings/active
+
+GET /tsunami/warnings/{warning_id}
+
+GET /tsunami/zones
+
+GET /tsunami/history
+
+POST /admin/tsunami/bulletins
+
+POST /admin/tsunami/bulletins/{id}/verify
+
+POST /admin/tsunami/bulletins/{id}/update
+
+All administrative bulletin operations must be audited and require appropriate permissions.
+
+## Sensors
+
+GET /sensors
+
+POST /sensors
+
+GET /sensors/{sensor_id}
+
+PATCH /sensors/{sensor_id}
+
+POST /sensors/{sensor_id}/telemetry
+
+POST /sensors/{sensor_id}/readings
+
+GET /sensors/{sensor_id}/health
+
+GET /sensors/{sensor_id}/history
+
+## Geographic
+
+GET /geo/regions
+
+GET /geo/earthquakes
+
+GET /geo/tsunami-zones
+
+GET /geo/nearby-hazards
+
+## Notifications
+
+GET /notifications
+
+GET /notifications/preferences
+
+PATCH /notifications/preferences
+
+POST /notifications/{notification_id}/read
+
+## Administration
+
+GET /admin/system/health
+
+GET /admin/providers
+
+GET /admin/providers/logs
+
+GET /admin/audit-logs
+
+GET /admin/settings
+
+Generate complete Pydantic request and response schemas.
+
+Include:
+- Pagination.
+- Filtering.
+- Sorting.
+- Standard error responses.
+- API documentation.
+- Authentication requirements.
+- Authorization rules.
+- Rate limiting.
+
+Generate OpenAPI documentation.
+
+# 9. REAL-TIME COMMUNICATION
+
+Implement WebSocket:
+
+/ws/v1/earthquakes
+
+/ws/v1/tsunami
+
+/ws/v1/sensors
+
+/ws/v1/notifications
+
+Event types:
+- earthquake.created
+- earthquake.updated
+- earthquake.revised
+- tsunami.warning.issued
+- tsunami.warning.updated
+- tsunami.warning.cancelled
+- sensor.online
+- sensor.offline
+- sensor.telemetry.received
+
+Use Redis Pub/Sub for event distribution.
+
+Ensure WebSocket reconnection, authorization, heartbeat, and message validation.
+
+# 10. UI/UX — ENTERPRISE DASHBOARD
+
+Create a polished enterprise-grade DWP Solutions interface.
+
+Brand identity:
+- Modern Enterprise.
+- Dark navy / blue / white / gray.
+- Clear emergency status colors.
+- High readability.
+- Responsive layouts.
+- Professional GIS visualization.
+
+## A. Main Dashboard
+
+Summary cards:
+- Earthquakes Today.
+- Latest Magnitude.
+- M5+ Events.
+- Active Tsunami Warnings.
+- Connected IoT Sensors.
+- Data Provider Health.
+
+Main visualization:
+- Interactive world map.
+- Indonesia focus.
+- Earthquake epicenter markers.
+- Magnitude visualization.
+- Earthquake history timeline.
+- Sensor station locations.
+- Tsunami warning zones.
+
+Additional widgets:
+- Latest earthquake feed.
+- Latest official tsunami bulletin.
+- Recent sensor activity.
+- Earthquake magnitude chart.
+- Depth distribution chart.
+- Data source status.
+
+## B. Earthquake Monitoring
+
+Create:
+- Live earthquake feed.
+- Event details.
+- Source comparison.
+- Magnitude and depth.
+- Distance calculator.
+- Felt reports.
+- Shakemap viewer.
+- Historical event timeline.
+
+## C. Tsunami Monitoring Center
+
+Display:
+- Official warning status.
+- Warning classification.
+- Affected coastal regions.
+- Official bulletin.
+- Arrival time when officially published.
+- Wave height when officially published.
+- Warning history.
+- Data freshness.
+
+## D. IoT Sensor Center
+
+Display:
+- Total registered sensors.
+- Online/offline sensors.
+- Sensor map.
+- Last communication.
+- Signal quality.
+- Recent telemetry.
+- Sensor configuration.
+- Sensor health.
+
+## E. Administration
+
+Implement:
+- User management.
+- Role management.
+- Provider configuration.
+- API integration health.
+- Sensor management.
+- Notification configuration.
+- Audit history.
+
+# 11. AI INTELLIGENCE FOUNDATION
+
+Prepare a Gemini-powered AI service.
+
+Phase 1 capabilities:
+
+- Earthquake event summarization.
+- Natural language event explanation.
+- Historical data comparison.
+- Earthquake data quality explanation.
+- Structured reporting.
+- Indonesian and English responses.
+
+AI input must contain:
+- Verified earthquake event.
+- Source attribution.
+- Event timestamp.
+- Magnitude.
+- Depth.
+- Coordinates.
+- Relevant historical events.
+
+AI output must be structured JSON.
+
+Example fields:
+
+{
+  "summary": "",
+  "event_facts": [],
+  "historical_context": "",
+  "potential_impact": "",
+  "data_limitations": [],
+  "official_tsunami_status": "",
+  "safety_recommendations": [],
+  "source_references": []
+}
+
+AI must never:
+- Predict exact earthquake occurrence.
+- Invent earthquake data.
+- Invent tsunami warnings.
+- Estimate an exact tsunami arrival time without official/model data.
+- Override BMKG information.
+- Present simulated information as live data.
+
+If AI service is unavailable, core monitoring must continue normally.
+
+# 12. NOTIFICATION FOUNDATION
+
+Implement an extensible notification engine.
+
+Channels:
+- In-app.
+- Web Push.
+- Mobile Push.
+- Email integration foundation.
+
+Notification categories:
+- Earthquake detected.
+- Significant earthquake update.
+- Official tsunami warning.
+- Official tsunami warning update.
+- Warning cancellation.
+- Sensor offline.
+- System integration failure.
+
+Support user-configurable preferences.
+
+Official tsunami alerts must bypass ordinary user filtering where permitted by system policy and user consent.
+
+Use persistent delivery logs, retries, and deduplication.
+
+Do not claim guaranteed delivery.
+
+# 13. SECURITY ARCHITECTURE
+
+Implement:
+
+Authentication:
+- Argon2 password hashing.
+- Short-lived access tokens.
+- Rotating refresh tokens.
+- Session revocation.
+- Secure token storage.
+
+Authorization:
+- Role-based access control.
+- Resource-level permission checks.
+- Admin-only bulletin management.
+- Sensor-specific access control.
+
+API:
+- HTTPS.
+- CORS allowlist.
+- Rate limiting.
+- Request validation.
+- SQL injection protection.
+- XSS protection.
+- CSRF protection where applicable.
+- Secure headers.
+- Input size limits.
+
+IoT:
+- Unique device credentials.
+- TLS.
+- MQTT authentication.
+- Device revocation.
+- Replay protection.
+- Payload validation.
+
+Infrastructure:
+- Secrets management.
+- Database encryption at rest where supported.
+- Encrypted backups.
+- Audit logging.
+- Vulnerability scanning.
+- Dependency pinning.
+- Container security.
+
+Never expose API secrets in frontend code.
+
+# 14. TESTING STRATEGY
+
+Generate automated test suites.
+
+Backend:
+- Authentication tests.
+- RBAC tests.
+- Earthquake API tests.
+- BMKG parser tests.
+- USGS GeoJSON parser tests.
+- Duplicate detection tests.
+- Timestamp conversion tests.
+- Geographic calculation tests.
+- Tsunami status tests.
+- IoT authentication tests.
+- Sensor ingestion tests.
+- Notification tests.
+
+Frontend:
+- Dashboard rendering.
+- Map rendering.
+- Filtering.
+- Pagination.
+- Event detail display.
+- Warning state rendering.
+- Mobile responsiveness.
+- Accessibility.
+
+Integration:
+- PostgreSQL.
+- PostGIS.
+- Redis.
+- Celery.
+- WebSocket.
+- External provider failures.
+- Mobile push notification foundation.
+
+Security:
+- Authentication bypass.
+- Privilege escalation.
+- Unauthorized sensor access.
+- Invalid payload.
+- Rate limit enforcement.
+- Token reuse.
+- API secret exposure.
+
+Performance:
+- Concurrent dashboard requests.
+- Large earthquake history queries.
+- Geographic searches.
+- Sensor ingestion throughput.
+- WebSocket reconnection.
+
+Use:
+- Pytest.
+- React Testing Library.
+- Playwright.
+- Testcontainers where appropriate.
+
+Provide test coverage reports and CI test execution.
+
+# 15. DEPLOYMENT ARCHITECTURE
+
+Create Docker-based deployment.
+
+Services:
+
+1. frontend-web
+2. mobile-app-build
+3. backend-api
+4. celery-worker
+5. celery-beat
+6. postgres-postgis
+7. redis
+8. mqtt-broker
+9. nginx
+10. monitoring-service
+
+Provide:
+- Dockerfiles.
+- Docker Compose.
+- Production environment template.
+- Database migration command.
+- Health checks.
+- Reverse proxy configuration.
+- Persistent volumes.
+- Backup scripts.
+- Restore scripts.
+- Logging.
+- Deployment instructions.
+
+Cloud deployment:
+- Container-ready.
+- Managed PostgreSQL compatible.
+- Managed Redis compatible.
+- Object storage compatible.
+- HTTPS configuration.
+- Scalable worker deployment.
+
+On-premise deployment:
+- Linux server.
+- Docker Compose.
+- Local PostgreSQL/PostGIS.
+- Local Redis.
+- Local MQTT broker.
+- Internal network deployment.
+- Optional offline operation for cached data.
+
+Create separate:
+- Development environment.
+- Staging environment.
+- Production environment.
+
+# 16. OBSERVABILITY AND DATA GOVERNANCE
+
+Implement:
+- Structured JSON logging.
+- API latency monitoring.
+- Provider synchronization metrics.
+- Sensor ingestion metrics.
+- Error tracking.
+- Database performance monitoring.
+- Background job monitoring.
+- Data freshness indicators.
+
+Every earthquake event must retain:
+- Source.
+- Original provider identifier.
+- Original provider payload reference.
+- First received timestamp.
+- Last updated timestamp.
+- Revision history.
+
+Every tsunami warning must retain:
+- Issuing authority.
+- Official bulletin identifier.
+- Original publication time.
+- Last verification time.
+- Warning revision.
+- Cancellation history.
+
+# 17. REQUIRED PROJECT STRUCTURE
+
+Generate an organized monorepo:
+
+dwp-earthquake-intelligence/
+
+  apps/
+    web/
+    mobile/
+
+  backend/
+    app/
+      api/
+      core/
+      models/
+      schemas/
+      services/
+      integrations/
+        bmkg/
+        inatews/
+        usgs/
+        iot/
+      workers/
+      repositories/
+      websocket/
+      security/
+    migrations/
+    tests/
+
+  infrastructure/
+    docker/
+    nginx/
+    mqtt/
+    monitoring/
+    scripts/
+
+  docs/
+    architecture/
+    database/
+    api/
+    deployment/
+    security/
+    user-guide/
+
+  shared/
+    types/
+    contracts/
+
+  .env.example
+  docker-compose.yml
+  README.md
+
+# 18. DEVELOPMENT EXECUTION RULES
+
+Follow this execution order:
+
+STEP 1:
+Generate system architecture and Mermaid ERD.
+
+STEP 2:
+Generate PostgreSQL schema and Alembic migrations.
+
+STEP 3:
+Build FastAPI backend and authentication.
+
+STEP 4:
+Implement BMKG integration.
+
+STEP 5:
+Implement USGS integration.
+
+STEP 6:
+Implement event normalization and reconciliation.
+
+STEP 7:
+Implement tsunami status foundation and authorized bulletin management.
+
+STEP 8:
+Implement IoT sensor registration and secure ingestion.
+
+STEP 9:
+Build React web dashboard.
+
+STEP 10:
+Build React Native mobile application.
+
+STEP 11:
+Implement WebSocket and notifications.
+
+STEP 12:
+Implement Gemini AI analysis foundation.
+
+STEP 13:
+Generate automated tests.
+
+STEP 14:
+Generate Docker deployment and documentation.
+
+Do not generate incomplete placeholder implementations while claiming production readiness.
+
+Where an external integration requires credentials or official authorization, provide a documented adapter interface, configuration template, integration status, and clear setup instructions.
+
+Do not fabricate API responses or official warning information.
+
+Use simulated data only in clearly labeled development/test environments.
+
+# 19. PHASE 1 ACCEPTANCE CRITERIA
+
+Phase 1 is accepted when:
+
+1. Users can securely log in.
+2. Dashboard loads actual BMKG earthquake data.
+3. Dashboard loads USGS earthquake data.
+4. Both providers' data are normalized.
+5. Original source observations are preserved.
+6. Duplicate event candidates are handled.
+7. Earthquake history persists in PostgreSQL.
+8. Geographic map displays real earthquake coordinates.
+9. Earthquake filters work.
+10. Official tsunami status can be displayed with source and timestamp.
+11. Missing tsunami information displays DATA UNAVAILABLE.
+12. Administrators can register and monitor IoT sensors.
+13. Authenticated IoT telemetry can be stored.
+14. WebSocket updates work.
+15. Mobile application can display earthquake information.
+16. Notifications are persisted and logged.
+17. Automated tests pass.
+18. Docker deployment works.
+19. Database migrations can be applied and rolled back where supported.
+20. Security and deployment documentation is complete.
+
+# 20. FINAL DELIVERABLES
+
+Produce the following:
+
+1. Complete source code.
+2. System architecture diagram.
+3. Mermaid ERD.
+4. SQL migrations.
+5. Backend REST API.
+6. OpenAPI documentation.
+7. React web application.
+8. React Native mobile application.
+9. BMKG connector.
+10. InaTEWS integration adapter.
+11. USGS connector.
+12. IoT ingestion service.
+13. Gemini AI foundation.
+14. Interactive earthquake map.
+15. Tsunami monitoring interface.
+16. Automated testing suite.
+17. Docker deployment package.
+18. Security documentation.
+19. Database backup and recovery procedures.
+20. Installation and user manuals.
+
+**FINAL BRAND IDENTITY**
+
+DWP SOLUTIONS
+
+DWP EARTHQUAKE INTELLIGENCE
+
+Tagline:
+"Detect. Analyze. Alert. Protect."
+
+Mission:
+"Transform seismic data into actionable intelligence to improve earthquake awareness, tsunami preparedness, and community safety."
+
+Build this as a real, extensible software platform, not just a visual prototype.
+
+Start by presenting the architecture and ERD, then implement the project in the specified order. Ensure all components are integrated and runnable.

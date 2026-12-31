@@ -1,0 +1,6 @@
+{
+  "name": "DWP Earthquake Intelligence",
+  "description": "Integrated earthquake monitoring, tsunami status, IoT seismic sensor management, and AI-assisted seismic analysis platform by DWP Solutions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
