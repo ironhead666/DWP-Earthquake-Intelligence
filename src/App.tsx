@@ -8,6 +8,7 @@ import {
   Map as MapIcon,
   Menu,
   Network,
+  PlugZap,
   Radio,
   RefreshCw,
   Search,
@@ -49,6 +50,7 @@ import { TsunamiCenterView } from './components/TsunamiCenterView';
 import { IoTSensorView } from './components/IoTSensorView';
 import { NotificationsView } from './components/NotificationsView';
 import { ArchitectureView } from './components/ArchitectureView';
+import { McpServerView } from './components/McpServerView';
 import { AdminAndAuthView } from './components/AdminAndAuthView';
 
 type NavView =
@@ -58,6 +60,7 @@ type NavView =
   | 'sensors'
   | 'notifications'
   | 'architecture'
+  | 'mcp'
   | 'admin';
 
 const DEFAULT_TSUNAMI: TsunamiSystemStatus = {
@@ -262,6 +265,7 @@ function DashboardShell() {
     { group: 'Monitor', id: 'sensors', label: 'IoT Sensors', icon: Radio },
     { group: 'Operations', id: 'notifications', label: 'Notifications', icon: Bell, badge: unreadNotifs || undefined },
     { group: 'Operations', id: 'architecture', label: 'Architecture', icon: Network },
+    { group: 'Operations', id: 'mcp', label: 'MCP Server', icon: PlugZap },
     { group: 'Administration', id: 'admin', label: 'Admin & Access', icon: Settings },
   ];
 
@@ -272,6 +276,7 @@ function DashboardShell() {
     sensors: 'IoT Sensor Center',
     notifications: 'Notifications',
     architecture: 'System Architecture',
+    mcp: 'MCP Server',
     admin: 'Admin & Access',
   };
 
@@ -853,6 +858,8 @@ function DashboardShell() {
               settings={settings}
             />
           )}
+
+          {view === 'mcp' && <McpServerView sampleEventId={events[0]?.id} />}
 
           {view === 'admin' && (
             <AdminAndAuthView

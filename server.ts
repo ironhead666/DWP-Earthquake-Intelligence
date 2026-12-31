@@ -23,6 +23,7 @@ import {
 } from './server/services/authService.ts';
 import { computeStatistics } from './server/services/reconciliationService.ts';
 import { generateEarthquakeAnalysis, isGeminiConfigured } from './server/services/aiService.ts';
+import { getMcpManifest, handleMcpJsonRpc } from './server/services/mcpServer.ts';
 import { haversineDistanceKm } from './server/utils/geo.ts';
 import type { RoleName, TsunamiStatusCode, UserSummary } from './src/types/seismic.ts';
 
@@ -682,6 +683,48 @@ app.get('/api/v1/admin/settings', (_req, res) => {
       geminiConfigured: isGeminiConfigured(),
     },
   });
+});
+
+// --------------------
+// MCP Server (Model Context Protocol, Read-Only JSON-RPC 2.0)
+// --------------------
+const mcpRateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+app.use('/mcp', (req: Request, res: Response, next: NextFunction) => {
+  const key = req.ip || 'unknown';
+  const now = Date.now();
+  const bucket = mcpRateBuckets.get(key);
+  if (!bucket || now > bucket.resetAt) {
+    mcpRateBuckets.set(key, { count: 1, resetAt: now + 60_000 });
+    next();
+    return;
+  }
+  bucket.count++;
+  if (bucket.count > 120) {
+    res.status(429).json({
+      jsonrpc: '2.0',
+      id: null,
+      error: { code: -32000, message: 'MCP rate limit exceeded.' },
+    });
+    return;
+  }
+  next();
+});
+
+app.get('/mcp/manifest', (_req, res) => {
+  res.json(getMcpManifest());
+});
+
+app.get('/mcp', (_req, res) => {
+  res.json({
+    ...getMcpManifest(),
+    usage: 'Send HTTP POST with a JSON-RPC 2.0 payload (e.g. initialize, tools/list, tools/call, resources/list, resources/read).',
+  });
+});
+
+app.post('/mcp', (req, res) => {
+  const response = handleMcpJsonRpc(req.body);
+  res.json(response);
 });
 
 // --------------------
